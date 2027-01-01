@@ -33,7 +33,7 @@ jobs:
         with:
           args: -d -z -g cata -m .pkgmeta-classic.yml
 
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v7
         with:
           name: KNP-PR${{ github.event.number }}-classic
           path: .release/
