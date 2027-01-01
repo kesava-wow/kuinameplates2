@@ -620,7 +620,7 @@ do
         return colour.r, colour.g, colour.b
     end
 
-    local function GetClassColour(f)
+    local function GetClassColourForFrame(f)
         -- return adjusted class colour
         local class = select(2, UnitClass(f.unit))
 
@@ -643,8 +643,10 @@ do
             return unpack(CLASS_COLOURS[class])
         end
     end
+
     local function SetNameTextColour(f)
-        -- override colour based on config
+        local r, g, b
+
         -- white by default
         f.NameText:SetTextColor(1, 1, 1, 1)
         f.GuildText:SetTextColor(1, 1, 1, .8)
@@ -657,39 +659,40 @@ do
             if f.state.friend then
                 if CLASS_COLOUR_FRIENDLY_NAMES then
                     -- use adjusted class colour
-                    f.NameText:SetTextColor(GetClassColour(f))
+                    r, g, b = GetClassColourForFrame(f)
                 elseif NAME_COLOUR_WHITE_IN_BAR_MODE and not f.IN_NAMEONLY then
                     -- white in bar mode
                     return
                 else
                     -- use configured friendly player colour
-                    f.NameText:SetTextColor(unpack(NAME_COLOUR_PLAYER_FRIENDLY))
+                    r, g, b = unpack(NAME_COLOUR_PLAYER_FRIENDLY)
                 end
             elseif CLASS_COLOUR_ENEMY_NAMES then
-                f.NameText:SetTextColor(GetClassColour(f))
+                r, g, b = GetClassColourForFrame(f)
             elseif NAME_COLOUR_WHITE_IN_BAR_MODE and not f.IN_NAMEONLY then
                 return
             else
-                f.NameText:SetTextColor(unpack(NAME_COLOUR_PLAYER_HOSTILE))
+                r, g, b = unpack(NAME_COLOUR_PLAYER_HOSTILE)
             end
         elseif NAME_COLOUR_WHITE_IN_BAR_MODE and not f.IN_NAMEONLY then
             return
         else
             -- NPCs; reaction colour
             if f.state.reaction > 4 then
-                -- friendly
-                f.NameText:SetTextColor(unpack(NAME_COLOUR_NPC_FRIENDLY))
+                r, g, b = unpack(NAME_COLOUR_NPC_FRIENDLY)
             elseif f.state.reaction == 4 then
-                -- neutral
-                f.NameText:SetTextColor(unpack(NAME_COLOUR_NPC_NEUTRAL))
+                r, g, b = unpack(NAME_COLOUR_NPC_NEUTRAL)
             else
-                -- hostile
-                f.NameText:SetTextColor(unpack(NAME_COLOUR_NPC_HOSTILE))
+                r, g, b = unpack(NAME_COLOUR_NPC_HOSTILE)
             end
         end
 
-        f.GuildText:SetTextColor(kui.Brighten(.8, f.NameText:GetTextColor()))
-        f.GuildText:SetAlpha(.8)
+        f.NameText:SetTextColor(r, g, b)
+
+        if not issecretvalue(r) then
+            f.GuildText:SetTextColor(kui.Brighten(.8, r, g, b))
+            f.GuildText:SetAlpha(.8)
+        end
     end
 
     local function UpdateNameText(f)
