@@ -191,19 +191,24 @@ kui.print = function(...)
   print(GetTime() .. ': ' .. (msg or 'nil'))
 end
 kui.GetClassColour = function(class, str)
+  -- XXX: 1.1: deprecated, use C_ClassColor.GetClassColor + functions within return
   if not class then
     class = select(2, UnitClass('player'))
-  elseif not RAID_CLASS_COLORS[class] then
-    -- assume class is a unit
-    class = select(2, UnitClass(class))
   end
 
   if issecretvalue(class) then
     class = SECRET_CLASS_COLOUR
-  elseif CUSTOM_CLASS_COLORS then
-    class = CUSTOM_CLASS_COLORS[class]
   else
-    class = RAID_CLASS_COLORS[class]
+    if not RAID_CLASS_COLORS[class] then
+      -- assume class is a unit
+      class = select(2, UnitClass(class))
+    end
+
+    if CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[class] then
+      class = CUSTOM_CLASS_COLORS[class]
+    else
+      class = RAID_CLASS_COLORS[class]
+    end
   end
 
   if str == 2 then
