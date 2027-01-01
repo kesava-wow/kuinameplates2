@@ -611,19 +611,33 @@ do
         CONSTRAIN_JUSTIFY = self.profile.name_constrain_justify
     end
 
+    local function GetClassColourRGB(class)
+        local colour = C_ClassColor.GetClassColor(class)
+        return colour.r, colour.g, colour.b
+    end
+
     local function GetClassColour(f)
         -- return adjusted class colour
-        if not f.state.class then return end
-        if not CLASS_COLOURS then CLASS_COLOURS = {} end
-        if not CLASS_COLOURS[f.state.class] then
-            if NAME_COLOUR_BRIGHTEN_CLASS then
-                CLASS_COLOURS[f.state.class] = { kui.Brighten(NAME_COLOUR_BRIGHTEN_CLASS,
-                    kui.GetClassColour(f.state.class, 2)) }
-            else
-                CLASS_COLOURS[f.state.class] = { kui.GetClassColour(f.state.class, 2) }
+        local class = select(2, UnitClass(f.unit))
+
+        if issecretvalue(class) then
+            -- cannot cache or modify the colour if it's secret
+            return GetClassColourRGB(class)
+        else
+            -- use/populate local cache
+            if not CLASS_COLOURS then CLASS_COLOURS = {} end
+            if not CLASS_COLOURS[class] then
+                if NAME_COLOUR_BRIGHTEN_CLASS then
+                    CLASS_COLOURS[class] = {
+                        kui.Brighten(NAME_COLOUR_BRIGHTEN_CLASS, GetClassColourRGB(class))
+                    }
+                else
+                    CLASS_COLOURS[class] = { GetClassColourRGB(class) }
+                end
             end
+
+            return unpack(CLASS_COLOURS[class])
         end
-        return unpack(CLASS_COLOURS[f.state.class])
     end
     local function SetNameTextColour(f)
         -- override colour based on config

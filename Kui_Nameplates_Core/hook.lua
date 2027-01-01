@@ -46,7 +46,6 @@ end
 function core:Show(f)
     -- state helpers
     f.state.friend = f.state.reaction > 4 or UnitIsFriend('player', f.unit)
-    f.state.class = select(2, UnitClass(f.unit))
     f.state.player = UnitIsPlayer(f.unit)
 
     -- go into nameonly mode if desired
