@@ -3,6 +3,12 @@ local addon = KuiNameplates
 local kui = LibStub('Kui-1.1')
 local ele = addon:NewElement('HealthBar')
 
+local function GetClassColourRGBForUnit(unit)
+    local class = select(2, UnitClass(unit))
+    local colour = C_ClassColor.GetClassColor(class)
+    return colour.r, colour.g, colour.b
+end
+
 -- prototype additions #########################################################
 function addon.Nameplate.UpdateHealthColour(f, show)
     f = f.parent
@@ -18,21 +24,21 @@ function addon.Nameplate.UpdateHealthColour(f, show)
             if ele.colours.self then
                 r, g, b = unpack(ele.colours.self)
             else
-                r, g, b = kui.GetClassColour(f.unit, 2)
+                r, g, b = GetClassColourRGBForUnit(f.unit)
             end
         elseif UnitCanAttack('player', f.unit) then
             -- hostile players
             if ele.colours.enemy_player then
                 r, g, b = unpack(ele.colours.enemy_player)
             else
-                r, g, b = kui.GetClassColour(f.unit, 2)
+                r, g, b = GetClassColourRGBForUnit(f.unit)
             end
         else
             -- friendly players
             if ele.colours.player then
                 r, g, b = unpack(ele.colours.player)
             else
-                r, g, b = kui.GetClassColour(f.unit, 2)
+                r, g, b = GetClassColourRGBForUnit(f.unit)
             end
         end
     else
