@@ -86,7 +86,11 @@ do
         end
 
         if self.spark then
-            self.spark:SetVertexColor(kui.Brighten(.3, r, g, b, a))
+            if issecretvalue(r) then
+                self.spark:SetVertexColor(r, g, b, a)
+            else
+                self.spark:SetVertexColor(kui.Brighten(.3, r, g, b, a))
+            end
         end
     end
     local function FilledBar_Show(self)
